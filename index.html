@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Film Opening</title>
+    <style>
+        :root {
+            --bg: #050510;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            overflow: hidden;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            height: 100vh;
+            width: 100vw;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: default;
+        }
+
+        /* Main canvas */
+        #cosmicCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Vignette overlay */
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 75%, rgba(0, 0, 0, 0.85) 100%);
+            animation: vignettePulse 8s ease-in-out infinite;
+        }
+
+        @keyframes vignettePulse {
+            0%,
+            100% {
+                opacity: 0.85;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        /* Letterbox bars */
+        .letterbox-top,
+        .letterbox-bottom {
+            position: fixed;
+            left: 0;
+            width: 100%;
+            z-index: 10;
+            pointer-events: none;
+            background: #000;
+        }
+        .letterbox-top {
+            top: 0;
+            height: clamp(30px, 6vh, 70px);
+            background: linear-gradient(to bottom, #000000 0%, #000000 60%, rgba(0, 0, 0, 0.3) 100%);
+        }
+        .letterbox-bottom {
+            bottom: 0;
+            height: clamp(30px, 6vh, 70px);
+            background: linear-gradient(to top, #000000 0%, #000000 60%, rgba(0, 0, 0, 0.3) 100%);
+        }
+
+        /* Title container */
+        .title-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            pointer-events: none;
+            text-align: center;
+            animation: titleEntry 3s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+            opacity: 0;
+        }
+
+        @keyframes titleEntry {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.7);
+                filter: blur(20px);
+            }
+            30% {
+                opacity: 0.3;
+                filter: blur(8px);
+            }
+            70% {
+                opacity: 0.9;
+                filter: blur(0px);
+                transform: translate(-50%, -50%) scale(1.02);
+            }
+            100% {
+                opacity: 1;
+                filter: blur(0px);
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .title-line {
+            display: block;
+            width: 180px;
+            height: 1.5px;
+            margin: 18px auto;
+            background: linear-gradient(90deg,
+                    transparent 0%,
+                    rgba(255, 215, 150, 0.3) 25%,
+                    rgba(255, 200, 120, 0.9) 50%,
+                    rgba(255, 215, 150, 0.3) 75%,
+                    transparent 100%);
+            animation: lineShimmer 3s ease-in-out infinite;
+            animation-delay: 2.5s;
+        }
+
+        @keyframes lineShimmer {
+            0%,
+            100% {
+                opacity: 0.6;
+                width: 180px;
+            }
+            50% {
+                opacity: 1;
+                width: 260px;
+            }
+        }
+
+        .main-title {
+            font-family: 'Georgia', 'Times New Roman', 'Palatino', serif;
+            font-size: clamp(2.2rem, 5.5vw, 5rem);
+            font-weight: 400;
+            letter-spacing: 0.28em;
+            color: #f8e8d0;
+            text-shadow:
+                0 0 20px rgba(255, 200, 140, 0.7),
+                0 0 60px rgba(255, 180, 100, 0.5),
+                0 0 120px rgba(255, 160, 60, 0.35),
+                0 0 200px rgba(200, 140, 60, 0.25),
+                0 0 300px rgba(180, 100, 40, 0.15);
+            animation: titleGlow 4s ease-in-out infinite;
+            animation-delay: 2s;
+            margin: 0;
+            padding: 0;
+        }
+
+        @keyframes titleGlow {
+            0%,
+            100% {
+                text-shadow:
+                    0 0 20px rgba(255, 200, 140, 0.7),
+                    0 0 60px rgba(255, 180, 100, 0.5),
+                    0 0 120px rgba(255, 160, 60, 0.35),
+                    0 0 200px rgba(200, 140, 60, 0.25);
+            }
+            50% {
+                text-shadow:
+                    0 0 30px rgba(255, 220, 160, 0.9),
+                    0 0 80px rgba(255, 200, 120, 0.7),
+                    0 0 150px rgba(255, 170, 70, 0.5),
+                    0 0 250px rgba(220, 150, 70, 0.35),
+                    0 0 350px rgba(200, 120, 50, 0.2);
+            }
+        }
+
+        .subtitle {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: clamp(0.85rem, 1.6vw, 1.3rem);
+            letter-spacing: 0.35em;
+            color: rgba(220, 200, 170, 0.75);
+            margin-top: 10px;
+            font-style: italic;
+            animation: subtitleFade 3s ease-in-out forwards;
+            animation-delay: 3s;
+            opacity: 0;
+        }
+
+        @keyframes subtitleFade {
+            0% {
+                opacity: 0;
+                letter-spacing: 0.6em;
+            }
+            100% {
+                opacity: 0.75;
+                letter-spacing: 0.35em;
+            }
+        }
+
+        /* Lens flare dots */
+        .lens-flare {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 4;
+            background: radial-gradient(circle,
+                    rgba(255, 220, 160, 0.7) 0%,
+                    rgba(255, 180, 100, 0.2) 30%,
+                    transparent 70%);
+            animation: flareFloat 12s ease-in-out infinite;
+        }
+        .lens-flare:nth-child(1) {
+            width: 120px;
+            height: 120px;
+            top: 15%;
+            left: 20%;
+            animation-delay: 0s;
+        }
+        .lens-flare:nth-child(2) {
+            width: 80px;
+            height: 80px;
+            top: 60%;
+            left: 70%;
+            animation-delay: -4s;
+        }
+        .lens-flare:nth-child(3) {
+            width: 50px;
+            height: 50px;
+            top: 30%;
+            left: 55%;
+            animation-delay: -8s;
+        }
+
+        @keyframes flareFloat {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.35;
+            }
+            25% {
+                transform: translate(30px, -25px) scale(1.4);
+                opacity: 0.6;
+            }
+            50% {
+                transform: translate(-15px, 20px) scale(0.8);
+                opacity: 0.2;
+            }
+            75% {
+                transform: translate(-35px, -10px) scale(1.3);
+                opacity: 0.5;
+            }
+        }
+
+        /* Scan lines for film effect */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 8;
+            pointer-events: none;
+            opacity: 0.04;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.3) 2px,
+                    rgba(0, 0, 0, 0.3) 4px);
+            animation: scanlineDrift 0.1s linear infinite;
+        }
+
+        @keyframes scanlineDrift {
+            0% {
+                background-position: 0 0;
+            }
+            100% {
+                background-position: 0 4px;
+            }
+        }
+
+        /* Sparkle accent near title */
+        .sparkle-accent {
+            position: fixed;
+            pointer-events: none;
+            z-index: 6;
+            width: 4px;
+            height: 4px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 12px 4px rgba(255, 220, 150, 0.9), 0 0 30px 8px rgba(255, 180, 100, 0.5);
+            animation: sparklePop 2.5s ease-in-out infinite;
+        }
+        .sparkle-accent:nth-of-type(1) {
+            top: 38%;
+            left: 42%;
+            animation-delay: 1s;
+        }
+        .sparkle-accent:nth-of-type(2) {
+            top: 44%;
+            left: 56%;
+            animation-delay: 1.8s;
+        }
+        .sparkle-accent:nth-of-type(3) {
+            top: 50%;
+            left: 38%;
+            animation-delay: 0.3s;
+        }
+        .sparkle-accent:nth-of-type(4) {
+            top: 35%;
+            left: 60%;
+            animation-delay: 2.2s;
+        }
+
+        @keyframes sparklePop {
+            0%,
+            100% {
+                opacity: 0;
+                transform: scale(0);
+            }
+            20% {
+                opacity: 1;
+                transform: scale(1.8);
+            }
+            40% {
+                opacity: 0.4;
+                transform: scale(0.6);
+            }
+            60% {
+                opacity: 0.9;
+                transform: scale(1.3);
+            }
+            80% {
+                opacity: 0;
+                transform: scale(0.1);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Cosmic Animation Canvas -->
+    <canvas id="cosmicCanvas"></canvas>
+
+    <!-- Vignette -->
+    <div class="vignette"></div>
+
+    <!-- Lens flares -->
+    <div class="lens-flare"></div>
+    <div class="lens-flare"></div>
+    <div class="lens-flare"></div>
+
+    <!-- Scan lines -->
+    <div class="scanlines"></div>
+
+    <!-- Letterbox -->
+    <div class="letterbox-top"></div>
+    <div class="letterbox-bottom"></div>
+
+    <!-- Sparkle accents -->
+    <div class="sparkle-accent"></div>
+    <div class="sparkle-accent"></div>
+    <div class="sparkle-accent"></div>
+    <div class="sparkle-accent"></div>
+
+    <!-- Title -->
+    <div class="title-container">
+        <span class="title-line"></span>
+        <h1 class="main-title">AURORA</h1>
+        <span class="title-line"></span>
+        <p class="subtitle">The universe awakens</p>
+    </div>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('cosmicCanvas');
+            const ctx = canvas.getContext('2d');
+
+            let width, height;
+            let mouseX = -1000;
+            let mouseY = -1000;
+            let isTouchDevice = false;
+
+            // Detect touch
+            window.addEventListener('touchstart', () => {
+                isTouchDevice = true;
+            }, { once: true });
+
+            // Track mouse for subtle interactivity
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                isTouchDevice = false;
+            });
+
+            document.addEventListener('mouseleave', () => {
+                mouseX = -1000;
+                mouseY = -1000;
+            });
+
+            // Resize handler
+            function resize() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            // ──────────────────────────────────────
+            // STAR CLASS – twinkling background stars
+            // ──────────────────────────────────────
+            class Star {
+                constructor() {
+                    this.reset();
+                    // Randomize initial position for instant coverage
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                    this.phase = Math.random() * Math.PI * 2;
+                }
+
+                reset() {
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                    this.size = Math.random() * 2.6 + 0.4;
+                    this.baseAlpha = Math.random() * 0.7 + 0.3;
+                    this.twinkleSpeed = Math.random() * 0.015 + 0.004;
+                    this.phase = Math.random() * Math.PI * 2;
+                    // Color temperature: warm, neutral, or cool
+                    const temp = Math.random();
+                    if (temp < 0.35) {
+                        this.color = { r: 255, g: 220, b: 180 }; // warm gold
+                    } else if (temp < 0.7) {
+                        this.color = { r: 220, g: 230, b: 255 }; // cool blue-white
+                    } else {
+                        this.color = { r: 255, g: 245, b: 235 }; // pure white
+                    }
+                    this.driftX = (Math.random() - 0.5) * 0.06;
+                    this.driftY = (Math.random() - 0.5) * 0.06;
+                }
+
+                update(time) {
+                    const alpha =
+                        this.baseAlpha +
+                        Math.sin(time * this.twinkleSpeed + this.phase) * 0.35;
+                    const clampedAlpha = Math.max(0.08, Math.min(1, alpha));
+                    this.displayAlpha = clampedAlpha;
+
+                    // Very slow drift
+                    this.x += this.driftX;
+                    this.y += this.driftY;
+
+                    // Wrap around
+                    if (this.x < -5) this.x = width + 5;
+                    if (this.x > width + 5) this.x = -5;
+                    if (this.y < -5) this.y = height + 5;
+                    if (this.y > height + 5) this.y = -5;
+                }
+
+                draw(ctx) {
+                    if (this.displayAlpha < 0.04) return;
+                    const { r, g, b } = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${r},${g},${b},${this.displayAlpha})`;
+                    // Glow for larger stars
+                    if (this.size > 1.5) {
+                        ctx.shadowColor = `rgba(${r},${g},${b},${this.displayAlpha * 0.8})`;
+                        ctx.shadowBlur = this.size * 4;
+                    } else {
+                        ctx.shadowColor = 'transparent';
+                        ctx.shadowBlur = 0;
+                    }
+                    ctx.fill();
+                    ctx.shadowColor = 'transparent';
+                    ctx.shadowBlur = 0;
+                }
+            }
+
+            // ──────────────────────────────────────
+            // NEBULA BLOB – large colorful background glow
+            // ──────────────────────────────────────
+            class NebulaBlob {
+                constructor() {
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                    this.radius = Math.random() * 300 + 150;
+                    this.speedX = (Math.random() - 0.5) * 0.25;
+                    this.speedY = (Math.random() - 0.5) * 0.25;
+                    this.phase = Math.random() * Math.PI * 2;
+                    // Color palette: deep purples, teals, magentas
+                    const palettes = [
+                        { r: 100, g: 40, b: 160 }, // purple
+                        { r: 30, g: 100, b: 130 }, // teal
+                        { r: 140, g: 25, b: 75 }, // magenta
+                        { r: 50, g: 30, b: 120 }, // deep indigo
+                        { r: 20, g: 80, b: 100 }, // dark cyan
+                    ];
+                    const pick = palettes[Math.floor(Math.random() * palettes.length)];
+                    this.color = pick;
+                    this.alpha = Math.random() * 0.12 + 0.04;
+                }
+
+                update(time) {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    // Wrap
+                    if (this.x < -this.radius) this.x = width + this.radius;
+                    if (this.x > width + this.radius) this.x = -this.radius;
+                    if (this.y < -this.radius) this.y = height + this.radius;
+                    if (this.y > height + this.radius) this.y = -this.radius;
+                    // Pulsing alpha
+                    const pulse = Math.sin(time * 0.0003 + this.phase) * 0.04;
+                    this.displayAlpha = Math.max(0.02, Math.min(0.18, this.alpha + pulse));
+                }
+
+                draw(ctx) {
+                    const { r, g, b } = this.color;
+                    const gradient = ctx.createRadialGradient(
+                        this.x, this.y, this.radius * 0.05,
+                        this.x, this.y, this.radius
+                    );
+                    gradient.addColorStop(0, `rgba(${r},${g},${b},${this.displayAlpha})`);
+                    gradient.addColorStop(0.4, `rgba(${r},${g},${b},${this.displayAlpha * 0.5})`);
+                    gradient.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = gradient;
+                    ctx.fill();
+                }
+            }
+
+            // ──────────────────────────────────────
+            // FLOATING ORB – glowing sphere
+            // ──────────────────────────────────────
+            class FloatingOrb {
+                constructor() {
+                    this.reset(true);
+                }
+
+                reset(initial = false) {
+                    if (initial) {
+                        this.x = Math.random() * width;
+                        this.y = Math.random() * height;
+                    } else {
+                        // Spawn from edges
+                        const edge = Math.floor(Math.random() * 4);
+                        switch (edge) {
+                            case 0:
+                                this.x = -30;
+                                this.y = Math.random() * height;
+                                break;
+                            case 1:
+                                this.x = width + 30;
+                                this.y = Math.random() * height;
+                                break;
+                            case 2:
+                                this.x = Math.random() * width;
+                                this.y = -30;
+                                break;
+                            case 3:
+                                this.x = Math.random() * width;
+                                this.y = height + 30;
+                                break;
+                        }
+                    }
+                    this.radius = Math.random() * 14 + 5;
+                    this.speedX = (Math.random() - 0.5) * 0.9;
+                    this.speedY = (Math.random() - 0.5) * 0.9;
+                    this.phase = Math.random() * Math.PI * 2;
+                    // Warm golden to soft pink palette
+                    const colors = [
+                        { r: 255, g: 180, b: 80 },
+                        { r: 255, g: 200, b: 130 },
+                        { r: 255, g: 160, b: 140 },
+                        { r: 240, g: 180, b: 160 },
+                        { r: 220, g: 190, b: 210 },
+                        { r: 180, g: 200, b: 240 },
+                    ];
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                    this.alpha = Math.random() * 0.5 + 0.35;
+                }
+
+                update(time, mx, my) {
+                    // Subtle attraction to mouse
+                    if (!isTouchDevice && mx > 0 && my > 0) {
+                        const dx = mx - this.x;
+                        const dy = my - this.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 350 && dist > 1) {
+                            const force = 0.015 * (1 - dist / 350);
+                            this.speedX += (dx / dist) * force;
+                            this.speedY += (dy / dist) * force;
+                        }
+                    }
+                    // Damping
+                    this.speedX *= 0.9995;
+                    this.speedY *= 0.9995;
+                    // Clamp speed
+                    const maxSpeed = 0.7;
+                    const speed = Math.sqrt(this.speedX ** 2 + this.speedY ** 2);
+                    if (speed > maxSpeed) {
+                        const scale = maxSpeed / speed;
+                        this.speedX *= scale;
+                        this.speedY *= scale;
+                    }
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    // Wrap
+                    if (this.x < -60) this.x = width + 60;
+                    if (this.x > width + 60) this.x = -60;
+                    if (this.y < -60) this.y = height + 60;
+                    if (this.y > height + 60) this.y = -60;
+                    // Pulsing glow
+                    const pulse = Math.sin(time * 0.002 + this.phase) * 0.2;
+                    this.displayAlpha = Math.max(0.15, Math.min(0.75, this.alpha + pulse));
+                }
+
+                draw(ctx) {
+                    const { r, g, b } = this.color;
+                    // Outer glow
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius * 2.5, 0, Math.PI * 2);
+                    const outerGrad = ctx.createRadialGradient(
+                        this.x, this.y, this.radius * 0.5,
+                        this.x, this.y, this.radius * 2.5
+                    );
+                    outerGrad.addColorStop(0, `rgba(${r},${g},${b},${this.displayAlpha * 0.6})`);
+                    outerGrad.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = outerGrad;
+                    ctx.fill();
+                    // Core
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    const coreGrad = ctx.createRadialGradient(
+                        this.x, this.y, 0,
+                        this.x, this.y, this.radius
+                    );
+                    coreGrad.addColorStop(0,
+                        `rgba(${Math.min(255,r+60)},${Math.min(255,g+40)},${Math.min(255,b+30)},${this.displayAlpha + 0.2})`
+                        );
+                    coreGrad.addColorStop(0.5, `rgba(${r},${g},${b},${this.displayAlpha})`);
+                    coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = coreGrad;
+                    ctx.fill();
+                }
+            }
+
+            // ──────────────────────────────────────
+            // SHOOTING STAR – with trail
+            // ──────────────────────────────────────
+            class ShootingStar {
+                constructor() {
+                    this.reset();
+                }
+
+                reset() {
+                    // Start from a random edge, heading inward
+                    const angle = Math.random() * Math.PI * 2;
+                    const startEdge = Math.random();
+                    let sx, sy;
+                    if (startEdge < 0.5) {
+                        // Start from somewhere on the perimeter
+                        const edge = Math.floor(Math.random() * 4);
+                        switch (edge) {
+                            case 0:
+                                sx = Math.random() * width;
+                                sy = -20;
+                                break;
+                            case 1:
+                                sx = width + 20;
+                                sy = Math.random() * height;
+                                break;
+                            case 2:
+                                sx = Math.random() * width;
+                                sy = height + 20;
+                                break;
+                            case 3:
+                                sx = -20;
+                                sy = Math.random() * height;
+                                break;
+                        }
+                    } else {
+                        sx = Math.random() * width;
+                        sy = Math.random() * height * 0.4;
+                    }
+                    this.x = sx;
+                    this.y = sy;
+                    // Direction: mostly diagonal
+                    const dirAngle = (Math.random() - 0.5) * 1.2 + (Math.PI * 0.25);
+                    const speed = Math.random() * 5 + 7;
+                    this.vx = Math.cos(dirAngle) * speed;
+                    this.vy = Math.sin(dirAngle) * speed;
+                    // Ensure it moves generally downward-ish for cinematic feel
+                    if (this.vy < 0.5) this.vy = Math.abs(this.vy) + 1;
+                    this.life = 0;
+                    this.maxLife = Math.random() * 90 + 70;
+                    this.trail = [];
+                    this.brightness = Math.random() * 0.6 + 0.4;
+                    // Slightly colored
+                    const tints = [
+                        { r: 255, g: 255, b: 255 },
+                        { r: 220, g: 230, b: 255 },
+                        { r: 255, g: 240, b: 220 },
+                    ];
+                    this.tint = tints[Math.floor(Math.random() * tints.length)];
+                }
+
+                update() {
+                    this.life++;
+                    this.trail.push({ x: this.x, y: this.y, life: this.life });
+                    // Keep trail limited
+                    if (this.trail.length > 50) this.trail.shift();
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    // Slight speed variation
+                    this.vx *= 1.002;
+                    this.vy *= 1.002;
+                    // Check if off screen or expired
+                    if (this.life > this.maxLife ||
+                        this.x < -100 || this.x > width + 100 ||
+                        this.y < -100 || this.y > height + 100) {
+                        return false; // signal to respawn
+                    }
+                    return true;
+                }
+
+                draw(ctx) {
+                    if (this.trail.length < 2) return;
+                    const { r, g, b } = this.tint;
+                    // Draw trail
+                    for (let i = 1; i < this.trail.length; i++) {
+                        const t0 = this.trail[i - 1];
+                        const t1 = this.trail[i];
+                        const progress = i / this.trail.length;
+                        const alpha = progress * this.brightness;
+                        ctx.beginPath();
+                        ctx.moveTo(t0.x, t0.y);
+                        ctx.lineTo(t1.x, t1.y);
+                        ctx.strokeStyle = `rgba(${r},${g},${b},${alpha})`;
+                        ctx.lineWidth = progress * 3.5;
+                        ctx.lineCap = 'round';
+                        ctx.shadowColor = `rgba(${r},${g},${b},${alpha})`;
+                        ctx.shadowBlur = progress * 10;
+                        ctx.stroke();
+                        ctx.shadowColor = 'transparent';
+                        ctx.shadowBlur = 0;
+                    }
+                    // Bright head
+                    const headAlpha = this.brightness + 0.3;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 3.5, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255,255,255,${Math.min(1,headAlpha)})`;
+                    ctx.shadowColor = `rgba(${r},${g},${b},0.9)`;
+                    ctx.shadowBlur = 22;
+                    ctx.fill();
+                    ctx.shadowColor = 'transparent';
+                    ctx.shadowBlur = 0;
+                }
+            }
+
+            // ──────────────────────────────────────
+            // SPARKLE BURST – ephemeral particle explosion
+            // ──────────────────────────────────────
+            class SparkleBurst {
+                constructor(x, y) {
+                    this.particles = [];
+                    const count = Math.floor(Math.random() * 16) + 10;
+                    for (let i = 0; i < count; i++) {
+                        const angle = Math.random() * Math.PI * 2;
+                        const speed = Math.random() * 3 + 1.5;
+                        this.particles.push({
+                            x: x,
+                            y: y,
+                            vx: Math.cos(angle) * speed,
+                            vy: Math.sin(angle) * speed,
+                            life: 0,
+                            maxLife: Math.random() * 50 + 30,
+                            size: Math.random() * 2.5 + 1,
+                            alpha: Math.random() * 0.8 + 0.2,
+                        });
+                    }
+                    this.alive = true;
+                }
+
+                update() {
+                    let anyAlive = false;
+                    for (const p of this.particles) {
+                        p.life++;
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vx *= 0.97;
+                        p.vy *= 0.97;
+                        if (p.life < p.maxLife) anyAlive = true;
+                    }
+                    if (!anyAlive) this.alive = false;
+                }
+
+                draw(ctx) {
+                    for (const p of this.particles) {
+                        if (p.life >= p.maxLife) continue;
+                        const progress = p.life / p.maxLife;
+                        const alpha = p.alpha * (1 - progress) * (1 - progress);
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size * (1 - progress * 0.7), 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(255,240,210,${alpha})`;
+                        ctx.shadowColor = `rgba(255,200,140,${alpha})`;
+                        ctx.shadowBlur = p.size * 8;
+                        ctx.fill();
+                        ctx.shadowColor = 'transparent';
+                        ctx.shadowBlur = 0;
+                    }
+                }
+            }
+
+            // ──────────────────────────────────────
+            // CENTRAL GLOW – warm radiant light at center
+            // ──────────────────────────────────────
+            function drawCentralGlow(ctx, time) {
+                const cx = width * 0.5;
+                const cy = height * 0.45;
+                const pulse = Math.sin(time * 0.0008) * 0.15 + 0.85;
+                const radius = Math.min(width, height) * 0.55 * pulse;
+
+                const gradient = ctx.createRadialGradient(cx, cy, radius * 0.05, cx, cy, radius);
+                gradient.addColorStop(0, 'rgba(255,200,130,0.12)');
+                gradient.addColorStop(0.3, 'rgba(255,160,90,0.06)');
+                gradient.addColorStop(0.6, 'rgba(200,100,50,0.02)');
+                gradient.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+            }
+
+            // ──────────────────────────────────────
+            // INITIALIZE ALL ELEMENTS
+            // ──────────────────────────────────────
+            const stars = [];
+            const STAR_COUNT = 280;
+            for (let i = 0; i < STAR_COUNT; i++) {
+                stars.push(new Star());
+            }
+
+            const nebulae = [];
+            const NEBULA_COUNT = 6;
+            for (let i = 0; i < NEBULA_COUNT; i++) {
+                nebulae.push(new NebulaBlob());
+            }
+
+            const orbs = [];
+            const ORB_COUNT = 38;
+            for (let i = 0; i < ORB_COUNT; i++) {
+                orbs.push(new FloatingOrb());
+            }
+
+            const shootingStars = [];
+            const MAX_SHOOTING_STARS = 6;
+            for (let i = 0; i < 3; i++) {
+                const ss = new ShootingStar();
+                ss.life = Math.floor(Math.random() * 60); // stagger
+                shootingStars.push(ss);
+            }
+
+            const sparkleBursts = [];
+            let burstTimer = 0;
+            const BURST_INTERVAL = 200; // frames between potential bursts (~3.3 sec at 60fps)
+
+            // ──────────────────────────────────────
+            // ANIMATION LOOP
+            // ──────────────────────────────────────
+            let frameCount = 0;
+            let lastTime = performance.now();
+
+            function animate(timestamp) {
+                const time = timestamp;
+                frameCount++;
+
+                // Clear
+                ctx.clearRect(0, 0, width, height);
+
+                // Deep space background gradient
+                const bgGrad = ctx.createRadialGradient(
+                    width * 0.5, height * 0.4, height * 0.1,
+                    width * 0.5, height * 0.5, Math.max(width, height) * 0.8
+                );
+                bgGrad.addColorStop(0, '#0c0c24');
+                bgGrad.addColorStop(0.5, '#080818');
+                bgGrad.addColorStop(1, '#020208');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, width, height);
+
+                // Draw nebulae (background layer)
+                for (const neb of nebulae) {
+                    neb.update(time);
+                    neb.draw(ctx);
+                }
+
+                // Draw central glow
+                drawCentralGlow(ctx, time);
+
+                // Update & draw stars
+                for (const star of stars) {
+                    star.update(time);
+                    star.draw(ctx);
+                }
+
+                // Update & draw floating orbs
+                for (const orb of orbs) {
+                    orb.update(time, mouseX, mouseY);
+                    orb.draw(ctx);
+                }
+
+                // Update & draw shooting stars
+                for (let i = shootingStars.length - 1; i >= 0; i--) {
+                    const ss = shootingStars[i];
+                    const alive = ss.update();
+                    if (!alive) {
+                        ss.reset();
+                    }
+                    ss.draw(ctx);
+                }
+
+                // Spawn additional shooting stars randomly
+                if (shootingStars.length < MAX_SHOOTING_STARS && Math.random() < 0.012) {
+                    shootingStars.push(new ShootingStar());
+                }
+                // Cap shooting stars
+                while (shootingStars.length > MAX_SHOOTING_STARS) {
+                    shootingStars.shift();
+                }
+
+                // Sparkle bursts
+                burstTimer++;
+                if (burstTimer > BURST_INTERVAL && Math.random() < 0.5) {
+                    burstTimer = 0;
+                    const bx = Math.random() * width * 0.7 + width * 0.15;
+                    const by = Math.random() * height * 0.5 + height * 0.15;
+                    sparkleBursts.push(new SparkleBurst(bx, by));
+                }
+                // Occasionally burst near center for title sparkle
+                if (frameCount % 350 < 3 && Math.random() < 0.6) {
+                    const cx = width * 0.5 + (Math.random() - 0.5) * 200;
+                    const cy = height * 0.45 + (Math.random() - 0.5) * 120;
+                    sparkleBursts.push(new SparkleBurst(cx, cy));
+                }
+
+                // Update & draw sparkle bursts
+                for (let i = sparkleBursts.length - 1; i >= 0; i--) {
+                    sparkleBursts[i].update();
+                    sparkleBursts[i].draw(ctx);
+                    if (!sparkleBursts[i].alive) {
+                        sparkleBursts.splice(i, 1);
+                    }
+                }
+                // Limit bursts
+                while (sparkleBursts.length > 15) {
+                    sparkleBursts.shift();
+                }
+
+                lastTime = time;
+                requestAnimationFrame(animate);
+            }
+
+            // ──────────────────────────────────────
+            // START
+            // ──────────────────────────────────────
+            resize(); // Ensure dimensions are set
+            // Reset star positions after resize
+            for (const star of stars) {
+                star.x = Math.random() * width;
+                star.y = Math.random() * height;
+            }
+            for (const neb of nebulae) {
+                neb.x = Math.random() * width;
+                neb.y = Math.random() * height;
+            }
+            for (const orb of orbs) {
+                orb.x = Math.random() * width;
+                orb.y = Math.random() * height;
+            }
+            requestAnimationFrame(animate);
+
+            // Handle resize properly
+            window.addEventListener('resize', () => {
+                resize();
+                for (const star of stars) {
+                    star.x = Math.min(width, Math.max(0, star.x));
+                    star.y = Math.min(height, Math.max(0, star.y));
+                }
+                for (const neb of nebulae) {
+                    neb.x = Math.min(width, Math.max(0, neb.x));
+                    neb.y = Math.min(height, Math.max(0, neb.y));
+                }
+                for (const orb of orbs) {
+                    orb.x = Math.min(width, Math.max(0, orb.x));
+                    orb.y = Math.min(height, Math.max(0, orb.y));
+                }
+            });
+
+            console.log('✨ Cosmic film opening scene is live!');
+            console.log('   Stars: ' + STAR_COUNT + ' | Nebulae: ' + NEBULA_COUNT +
+                ' | Orbs: ' + ORB_COUNT + ' | Shooting stars: dynamic');
+            console.log('   Move your mouse to gently attract the glowing orbs.');
+        })();
+    </script>
+</body>
+</html>
